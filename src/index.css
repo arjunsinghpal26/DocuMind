@@ -1,0 +1,117 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/atkinson-hyperlegible-next';
+
+/* Colour has a job here:
+   blue   = things you do (buttons, your messages, the current page)
+   violet = things the AI does
+   yellow = evidence from your documents, like a highlighter pen */
+@theme {
+  --font-sans: 'Atkinson Hyperlegible Next Variable', system-ui, sans-serif;
+
+  --color-night: #0a0f1e; /* page background */
+  --color-rail: #0d1326; /* navigation */
+  --color-panel: #121930; /* cards */
+  --color-raised: #1a2341; /* inputs, hover, things on top of cards */
+  --color-line: #25304f;
+  --color-line-strong: #3a4870;
+
+  --color-ink: #e9edf9;
+  --color-soft: #9ba7c6;
+
+  --color-action: #3b69e0;
+  --color-action-hover: #4a78f0;
+  --color-sky: #8fb0ff; /* blue for text and icons */
+  --color-ai: #8b6cf0;
+  --color-ai-text: #bba6ff;
+  --color-marker: #ffd84d;
+  --color-good: #56d99a;
+  --color-warn: #f5b454;
+  --color-alert: #ff9492;
+
+  --shadow-lift: 0 1px 0 rgb(255 255 255 / 0.04) inset, 0 12px 32px -16px rgb(0 0 0 / 0.7);
+
+  --animate-enter: enter 0.18s ease-out;
+  --animate-drawer: drawer 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+  @keyframes enter { from { opacity: 0; transform: translateY(6px); } }
+  @keyframes drawer { from { transform: translateX(40px); opacity: 0; } }
+}
+
+@layer base {
+  html { color-scheme: dark; }
+  html, body, #root { height: 100%; }
+  body { @apply bg-night font-sans text-ink antialiased; }
+  button, label[for], select, summary { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+  ::selection { background: rgb(59 105 224 / 0.55); }
+  .textLayer ::selection { background: rgb(59 105 224 / 0.35); }
+  :focus-visible { outline: 2px solid var(--color-sky); outline-offset: 2px; }
+  * { scrollbar-color: var(--color-line-strong) transparent; scrollbar-width: thin; }
+  summary::-webkit-details-marker { display: none; }
+  summary { list-style: none; }
+}
+
+@layer components {
+  .btn { @apply inline-flex min-h-10 items-center justify-center gap-2 rounded-lg px-4 font-semibold whitespace-nowrap transition-[background-color,border-color,transform] active:translate-y-px disabled:opacity-45; }
+  .btn-main { @apply bg-action text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.18)] enabled:hover:bg-action-hover; }
+  .btn-plain { @apply border border-line-strong bg-raised enabled:hover:border-sky; }
+  .btn-danger { @apply bg-alert text-night enabled:hover:brightness-110; }
+  .icon-btn { @apply inline-flex size-9 shrink-0 items-center justify-center rounded-lg text-soft transition-colors enabled:hover:bg-raised enabled:hover:text-ink disabled:opacity-35; }
+  .field { @apply min-h-10 w-full rounded-lg border border-line-strong bg-night px-3 text-ink transition-colors placeholder:text-soft/80 hover:border-soft/60; }
+  .panel { @apply rounded-xl border border-line bg-panel shadow-lift; }
+  .link { @apply font-semibold text-sky underline-offset-4 hover:underline; }
+  .chip { @apply inline-flex min-h-9 items-center gap-2 rounded-lg border border-line bg-panel px-3 text-sm font-semibold whitespace-nowrap transition-colors hover:border-line-strong; }
+  .page { @apply mx-auto w-full max-w-6xl px-4 py-6 md:px-8 md:py-8; }
+  .row-link { @apply flex w-full min-w-0 items-center gap-3 rounded-lg px-3 py-2.5 text-left transition-colors hover:bg-raised; }
+
+  .answer { @apply leading-relaxed break-words; }
+  .answer > * + * { @apply mt-3; }
+  .answer ul { @apply list-disc pl-5; }
+  .answer ol { @apply list-decimal pl-5; }
+  .answer li + li { @apply mt-1; }
+  .answer h1, .answer h2, .answer h3 { @apply font-bold; }
+  .answer pre { @apply overflow-x-auto rounded-lg bg-night p-3 text-sm; }
+  .answer code { @apply rounded bg-night px-1; }
+
+  .answer-tool { @apply inline-flex min-h-9 items-center gap-1.5 rounded-lg px-2.5 text-sm text-soft transition-colors hover:bg-raised hover:text-ink; }
+  /* A cursor after the last word while the answer is being written */
+  .answer-live > :last-child::after { content: ''; @apply ml-1 inline-block h-4 w-2 animate-pulse rounded-xs bg-ai-text align-[-2px]; }
+
+  .cite { @apply mx-0.5 inline-flex min-w-5 items-center justify-center rounded-sm bg-marker px-1 text-sm leading-5 font-bold text-night transition-colors hover:bg-white; }
+}
+
+/* Invisible text on top of the PDF picture, so it can be selected and highlighted.
+   These rules are the part of pdf.js's own stylesheet that we need. */
+.textLayer {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  line-height: 1;
+  text-align: initial;
+  transform-origin: 0 0;
+  mix-blend-mode: multiply;
+  --min-font-size: 1;
+  --text-scale-factor: calc(var(--total-scale-factor) * var(--min-font-size));
+  --min-font-size-inv: calc(1 / var(--min-font-size));
+}
+.textLayer :is(span, br) {
+  color: transparent;
+  position: absolute;
+  white-space: pre;
+  cursor: text;
+  transform-origin: 0% 0%;
+}
+.textLayer > :not(.markedContent),
+.textLayer .markedContent span:not(.markedContent) {
+  z-index: 1;
+  --font-height: 0;
+  font-size: calc(var(--text-scale-factor) * var(--font-height));
+  --scale-x: 1;
+  --rotate: 0deg;
+  transform: rotate(var(--rotate)) scaleX(var(--scale-x)) scale(var(--min-font-size-inv));
+}
+.textLayer .markedContent { display: contents; }
+.textLayer span.evidence { background: var(--color-marker); box-shadow: 0 0 0 2px var(--color-marker); }
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
+}
